@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Employee Burnout Early Warning System – ML-powered HR decision tool for predicting and preventing employee burnout." />
+  <title>Employee Burnout Early Warning System</title>
+
+  <!-- Google Fonts: Inter for body, Syne for headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       TOP NAVIGATION BAR
+  ══════════════════════════════════════════════════════════════ -->
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <div class="nav-brand">
+        <i class="fa-solid fa-shield-heart"></i>
+        <span>BurnoutEWS</span>
+      </div>
+      <div class="nav-links">
+        <span class="nav-badge">
+          <i class="fa-solid fa-circle-dot pulse-dot"></i> Live Analysis
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       HERO SECTION
+  ══════════════════════════════════════════════════════════════ -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-tag">
+        <i class="fa-solid fa-brain"></i> Machine Learning &middot; HR Analytics &middot; IBM Dataset
+      </div>
+      <h1 class="hero-title">Employee Burnout<br /><span class="accent">Early Warning System</span></h1>
+      <p class="hero-subtitle">
+        An intelligent predictive tool that identifies at-risk employees using Logistic Regression,
+        enabling HR teams to take proactive action — reducing stress, attrition, and improving workplace well-being.
+      </p>
+
+      <!-- Key benefit chips -->
+      <div class="benefit-chips">
+        <span class="chip"><i class="fa-solid fa-chart-line"></i> Proactive Detection</span>
+        <span class="chip"><i class="fa-solid fa-people-group"></i> Reduce Attrition</span>
+        <span class="chip"><i class="fa-solid fa-heart-pulse"></i> Employee Well-being</span>
+        <span class="chip"><i class="fa-solid fa-lightbulb"></i> Data-Driven HR</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════════════════════════════ -->
+  <main class="main-content">
+    <div class="content-grid">
+
+      <!-- LEFT: Info panel -->
+      <aside class="info-panel">
+        <h3><i class="fa-solid fa-circle-info"></i> How It Works</h3>
+        <ol class="steps-list">
+          <li>
+            <span class="step-num">1</span>
+            <div>
+              <strong>Enter Employee Data</strong>
+              <p>Fill in the HR attributes from the IBM Analytics dataset.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div>
+              <strong>ML Model Predicts</strong>
+              <p>A trained Logistic Regression model analyzes the profile instantly.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div>
+              <strong>Take Action</strong>
+              <p>HR teams use the result to make data-driven well-being decisions.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="info-divider"></div>
+
+        <h3><i class="fa-solid fa-database"></i> Input Features</h3>
+        <ul class="feature-list">
+          <li><i class="fa-solid fa-user"></i> Age</li>
+          <li><i class="fa-solid fa-money-bill-trend-up"></i> Monthly Income</li>
+          <li><i class="fa-solid fa-face-smile"></i> Job Satisfaction (1–4)</li>
+          <li><i class="fa-solid fa-scale-balanced"></i> Work-Life Balance (1–4)</li>
+          <li><i class="fa-solid fa-clock"></i> OverTime (Yes / No)</li>
+        </ul>
+
+        <div class="info-divider"></div>
+
+        <div class="model-badge">
+          <i class="fa-solid fa-robot"></i>
+          <div>
+            <strong>Logistic Regression</strong>
+            <span>Trained on IBM HR Analytics Dataset</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT: Prediction form -->
+      <div class="form-panel">
+
+        <!-- ── RESULT BANNER ──────────────────────────────────── -->
+        {% if prediction %}
+        <div class="result-box result-{{ risk_level }}" role="alert" id="resultBox">
+          <div class="result-icon-wrap">
+            {% if risk_level == 'high' %}
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            {% else %}
+            <i class="fa-solid fa-circle-check"></i>
+            {% endif %}
+          </div>
+          <div class="result-content">
+            <div class="result-label">Prediction Result</div>
+            <div class="result-value">
+              {% if risk_level == 'high' %}🔥{% else %}✅{% endif %}
+              {{ prediction }}
+            </div>
+            <div class="result-desc">
+              {% if risk_level == 'high' %}
+              This employee profile shows indicators of high burnout risk.
+              Immediate HR intervention and well-being support is recommended.
+              {% else %}
+              This employee profile shows a healthy, low-risk status.
+              Continue monitoring and maintain current support practices.
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- ── ERROR BANNER ───────────────────────────────────── -->
+        {% if error %}
+        <div class="alert-box" role="alert">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <div>
+            <strong>Validation Error</strong>
+            <span>{{ error }}</span>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- ── FORM ───────────────────────────────────────────── -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-icon-wrap">
+              <i class="fa-solid fa-clipboard-list"></i>
+            </div>
+            <div>
+              <h2>Employee Risk Assessment</h2>
+              <p>Enter the employee's HR profile data below</p>
+            </div>
+          </div>
+
+          <form action="/predict" method="POST" id="burnoutForm" novalidate>
+
+            <!-- Row 1: Age + Monthly Income -->
+            <div class="form-row">
+              <div class="form-group">
+                <label for="age">
+                  <i class="fa-solid fa-user"></i> Age
+                </label>
+                <input type="number" id="age" name="age" placeholder="e.g. 34" min="18" max="100"
+                  value="{{ form_data.age if form_data else '' }}" required />
+                <span class="field-hint">Range: 18 – 100</span>
+              </div>
+
+              <div class="form-group">
+                <label for="monthly_income">
+                  <i class="fa-solid fa-money-bill-trend-up"></i> Monthly Income (USD)
+                </label>
+                <div class="input-prefix-wrap">
+                  <span class="field-prefix">$</span>
+                  <input type="number" id="monthly_income" name="monthly_income" placeholder="e.g. 5200" min="0"
+                    value="{{ form_data.monthly_income if form_data else '' }}" class="has-prefix" required />
+                </div>
+                <span class="field-hint">Gross monthly salary</span>
+              </div>
+            </div>
+
+            <!-- Row 2: Job Satisfaction + Work-Life Balance -->
+            <div class="form-row">
+              <div class="form-group">
+                <label for="job_satisfaction">
+                  <i class="fa-solid fa-face-smile"></i> Job Satisfaction
+                </label>
+                <div class="select-wrap">
+                  <select id="job_satisfaction" name="job_satisfaction" required>
+                    <option value="" disabled {{ 'selected' if not form_data or not form_data.job_satisfaction else ''
+                      }}>
+                      Select level…
+                    </option>
+                    <option value="1" {{ 'selected' if form_data and form_data.job_satisfaction=='1' else '' }}>
+                      1 — Low
+                    </option>
+                    <option value="2" {{ 'selected' if form_data and form_data.job_satisfaction=='2' else '' }}>
+                      2 — Medium
+                    </option>
+                    <option value="3" {{ 'selected' if form_data and form_data.job_satisfaction=='3' else '' }}>
+                      3 — High
+                    </option>
+                    <option value="4" {{ 'selected' if form_data and form_data.job_satisfaction=='4' else '' }}>
+                      4 — Very High
+                    </option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down select-arrow"></i>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="work_life_balance">
+                  <i class="fa-solid fa-scale-balanced"></i> Work-Life Balance
+                </label>
+                <div class="select-wrap">
+                  <select id="work_life_balance" name="work_life_balance" required>
+                    <option value="" disabled {{ 'selected' if not form_data or not form_data.work_life_balance else ''
+                      }}>
+                      Select level…
+                    </option>
+                    <option value="1" {{ 'selected' if form_data and form_data.work_life_balance=='1' else '' }}>
+                      1 — Bad
+                    </option>
+                    <option value="2" {{ 'selected' if form_data and form_data.work_life_balance=='2' else '' }}>
+                      2 — Good
+                    </option>
+                    <option value="3" {{ 'selected' if form_data and form_data.work_life_balance=='3' else '' }}>
+                      3 — Better
+                    </option>
+                    <option value="4" {{ 'selected' if form_data and form_data.work_life_balance=='4' else '' }}>
+                      4 — Best
+                    </option>
+                  </select>
+                  <i class="fa-solid fa-chevron-down select-arrow"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 3: OverTime -->
+            <div class="form-group">
+              <label><i class="fa-solid fa-clock"></i> OverTime</label>
+              <div class="ot-group">
+                <label class="ot-option">
+                  <input type="radio" name="overtime" value="Yes" {{ 'checked' if form_data and
+                    form_data.overtime=='Yes' else '' }} required />
+                  <span class="ot-label">
+                    <i class="fa-solid fa-fire-flame-curved"></i>
+                    Yes — Works Overtime
+                  </span>
+                </label>
+                <label class="ot-option">
+                  <input type="radio" name="overtime" value="No" {{ 'checked' if form_data and form_data.overtime=='No'
+                    else '' }} />
+                  <span class="ot-label">
+                    <i class="fa-solid fa-house-chimney"></i>
+                    No — Standard Hours
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="submit-btn" id="submitBtn">
+              <span class="btn-text">
+                <i class="fa-solid fa-magnifying-glass-chart"></i>
+                Analyse Burnout Risk
+              </span>
+              <span class="btn-loading hidden">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Analysing…
+              </span>
+            </button>
+
+          </form>
+        </div>
+        <!-- end .card -->
+
+      </div>
+      <!-- end .form-panel -->
+
+    </div>
+    <!-- end .content-grid -->
+  </main>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-title">Employee Burnout Early Warning System</p>
+      <p class="footer-sub">
+        Final Year Data Science Project &nbsp;&middot;&nbsp;
+        IBM HR Analytics Dataset &nbsp;&middot;&nbsp;
+        Logistic Regression Model
+      </p>
+      <p class="footer-note">For academic and demonstration purposes only — not a substitute for professional HR
+        evaluation.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ── Submit button: show loading state ─────────────────────────
+    document.getElementById("burnoutForm").addEventListener("submit", function () {
+      var btn = document.getElementById("submitBtn");
+      btn.querySelector(".btn-text").classList.add("hidden");
+      btn.querySelector(".btn-loading").classList.remove("hidden");
+      btn.disabled = true;
+    });
+
+    // ── Auto-scroll to result / error on page load ────────────────
+    var target = document.getElementById("resultBox") ||
+      document.querySelector(".alert-box");
+    if (target) {
+      setTimeout(function () {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 120);
+    }
+  </script>
+
+</body>
+
+</html>
